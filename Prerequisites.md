@@ -26,3 +26,7 @@ The subscriber terminal should display a received message that indicates a succe
 Received message
   {string:type="hello", string:message="hello world earth"}
 ```
+
+&nbsp;
+
+**Next Step:** [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started)
