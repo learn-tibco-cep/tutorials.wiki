@@ -1,4 +1,4 @@
-Welcome to the tutorials wiki!
+Welcome to the TIBCO CEP Tutorials wiki!
 
 This repository contains step-by-step tutorials for developing Contextual Event Processing (CEP) applications by using TIBCO BusinessEvents&reg; (BE).
 
