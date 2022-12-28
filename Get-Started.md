@@ -31,3 +31,7 @@ The following video shows the steps to configure and run the application:
 The complete BE project built by this tutorial can be downloaded from [Demo](https://github.com/learn-tibco-cep/Demo).
 
 You may clone the `Demo` repository, and import it into your BE studio workspace as a `Existing TIBCO BE Studio Project`.
+
+&nbsp;
+
+**Next Step:** [State Machine for Async Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service)
