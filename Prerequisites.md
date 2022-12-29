@@ -50,8 +50,8 @@ docker run -it --rm ftl-client:6.9.1 tibftlsend $(hostname):8585
 
 To verify the FTL server from clients on localhost, you can run local receiver and sender as follows:
 ```
-/opt/tibco/ftl/6.9/samples/bin/tibftlrecv $(hostname):8585
-/opt/tibco/ftl/6.9/samples/bin/tibftlsend $(hostname):8585
+$TIBFTL_ROOT/samples/bin/tibftlrecv $(hostname):8585
+$TIBFTL_ROOT/samples/bin/tibftlsend $(hostname):8585
 ```
  
 &nbsp;
