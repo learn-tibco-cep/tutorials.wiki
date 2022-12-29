@@ -27,6 +27,33 @@ Received message
   {string:type="hello", string:message="hello world earth"}
 ```
 
+## Optional: Run TIBCO FTL Server in Docker
+
+If you prefer running infrastructure services in Docker containers, Mac or Linux users may follow the following steps to start FTL server in Docker.
+
+Mac users must download the FTL Linux installer file to a local folder, e.g., `$LINUX_INSTALL/TIB_ftl_6.9.1_linux_x86_64.zip`.  Then use the following command to build the FTL Docker image:
+```
+cd $TIBFTL_ROOT/samples/docker
+./build_images.sh --ftl $LINUX_INSTALL/TIB_ftl_6.9.1_linux_x86_64.zip
+```
+
+You can then start the FTL server in Docker container:
+```
+docker run -d -p 8585:8585 ftl-tibftlserver:6.9.1 --name ftls1@$(hostname):8585
+```
+
+To verify the FTL server from Docker containers, you can start the FTL message receiver and sender in Docker as follows:
+```
+docker run -it --rm ftl-client:6.9.1 tibftlrecv $(hostname):8585
+docker run -it --rm ftl-client:6.9.1 tibftlsend $(hostname):8585
+```
+
+To verify the FTL server from clients on localhost, you can run local receiver and sender as follows:
+```
+/opt/tibco/ftl/6.9/samples/bin/tibftlrecv $(hostname):8585
+/opt/tibco/ftl/6.9/samples/bin/tibftlsend $(hostname):8585
+```
+ 
 &nbsp;
 
 **Next Step:** [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started)
