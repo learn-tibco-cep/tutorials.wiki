@@ -2,7 +2,7 @@
 * [Prerequisites](https://github.com/learn-tibco-cep/tutorials/wiki/Prerequisites)
 * [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started)
 * [State Machine for Async Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service)
-  * Event Definitions
+  * [Event Definitions](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Events)
   * Handler & State Machine
   * FTL Destinations
   * Stat Collection Util
