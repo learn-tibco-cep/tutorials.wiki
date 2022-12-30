@@ -36,7 +36,7 @@ This event will include a `payload` that is a JSON document containing multiple 
 The function [sendClientResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/sendClientResponse.rulefunction) is implemented to create the JSON payload and to publish the event to its default destination.  Note that the JSON payload is constructed by simple string manipulation in this tutorial, while more complex JSON document should consider more bulletproof ways for JSON object serialization. 
 
 ### Default destination
-This event defines its default destination as `clientResponse` on [FTLClient channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLClient.channel).  Thus events of this type will be routed to this destination unless specified otherwise.
+This event defines its default destination as `clientResponse` on [FTLClient channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLClient.channel).  Thus, events of this type will be routed to this destination unless specified otherwise.
 
 ### Preprocessor function
 The consumer of this event type, e.g., [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#test-driver), assigns a preprocessor function [onClientResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/TestDriver/onClientResponse.rulefunction) to the destination `clientResponse` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
@@ -54,18 +54,56 @@ The event contains the following properties.
 |requestTime|long|Timestamp when the request is created|
 |expectedResponses|long|Number of expected service responses|
 
-This event will include a `payload` that is a JSON document containing multiple service responses (see `Tips` section below for more details about event payload).
-
-The function [sendClientResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/sendClientResponse.rulefunction) is implemented to create the JSON payload and to publish the event to its default destination.  Note that the JSON payload is constructed by simple string manipulation in this tutorial, while more complex JSON document should consider more bulletproof ways for JSON object serialization. 
+This event relays a client request to service providers who have access to actual business data.  It is constructed and published by the function [onClientRequest](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onClientRequest.rulefunction), which generates a random number `expectedResponses` to simulate the business logic for requesting multiple responses from target service providers. 
 
 ### Default destination
-This event defines its default destination as `clientResponse` on [FTLClient channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLClient.channel).  Thus events of this type will be routed to this destination unless specified otherwise.
+This event defines its default destination as `serviceRequest` on [FTLService channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLService.channel).  Thus, events of this type will be routed to this destination unless specified otherwise.
 
 ### Preprocessor function
-The consumer of this event type, e.g., [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#test-driver), assigns a preprocessor function [onClientResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/TestDriver/onClientResponse.rulefunction) to the destination `clientResponse` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
+The consumer of this event type, e.g., [Mock Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#mock-service), assigns a preprocessor function [onServiceRequest](https://github.com/learn-tibco-cep/AsyncService/blob/main/TestMock/onServiceRequest.rulefunction) to the destination `serviceRequest` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
 
-This function is executed for each event received on this destination.  The `Test Driver` uses this function to aggregate performance statistics of the end-to-end process.
+This function is executed for each event received on this destination.  The `Mock Service` is implemented to publish the expected number of responses immediately after it receives a service request.
 
 ## ServiceResponse
+This event is published by a service provider that has access to business data.  When the `Async Service` receives an event of this type, it will find the corresponding service handler for the matching correlation ID of the event, and then the handler can collect the service response data and return them to the requestor when the process completes.
+
+The event contains the following properties.
+|Name|Type|Description|
+|---|---|---|
+|correlationId|String|Unique ID of the service handler for corresponding client request|
+|response|String|Content of the service response|
+|receiptTime|long|Timestamp when the service provider received the corresponding service request|
+|responseTime|long|Timestamp when the response is created by the service provider|
+
+For more complex request, it may be better to use an event `payload` to carry an XML or JSON document (see `Tips` section below for more details).  This tutorial uses only a simple `response` property.
+
+### Default destination
+This event defines its default destination as `serviceResponse` on [FTLService channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLService.channel).  It is not absolutely required for the service itself, but it helps event publishers such as a [Mock Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#mock-service) to route the event to its most common destination.
+
+### Preprocessor function
+The function [onServiceResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onServiceResponse.rulefunction) is assigned as the preprocessor function of the destination `serviceResponse` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
+
+This function is executed for each event received on this destination.  It will retrieve the corresponding service handler, acquire necessary locks, and then let the handler's state-machine to process the event.
 
 ## Tips on FTL Destinations
+Following are some tips that may be helpful when you design events for FTL destinations.
+
+### Do not use `int` type for event properties
+You may have noticed that the property `expectedResponses` in the event [ServiceRequest](#servicerequest) should not be a large number, and thus it could be defined to use `int` type, instead of the `long` type.
+
+However, at the time of this writing, the event serializer for FTL destinations does not support `int` type.  Thus, you should always use `long` type for integer event properties.
+
+### BE generated fields in FTL message format
+FTL messages published by BE applications contain the following fields.
+
+|Field|Type|Example|
+|---|---|---|
+|`_ns_`|string|`www.tibco.com/be/ontology/Events/ClientRequest`|
+|`_nm_`|string|`ClientRequest`|
+|`_payload_`|string|Serialized text of event payload|
+
+Although these fields are not required for BE applications to consume FTL messages, they are useful for BE consumer application to deserialize FTL messages into desired BE event types, especially when a FTL message is received on a FTL destination that does not specify a default event type.
+
+The value of `_nm_` or `_ns_` in a FTL message may be used to define the `Content Matcher` of a FTL message consumer, and so only the specified event type will be sent to the consumer.  For example, the [FTLService channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLService.channel) defines a Content Matcher `{"_nm_": "ServiceRequest"}` for the destination `serviceRequest`.
+
+The value of `_payload_` in a FTL message can be read by a BE application the same way as any event payload, i.e., `myEvent@payload`.
