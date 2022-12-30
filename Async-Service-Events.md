@@ -75,7 +75,7 @@ The event contains the following properties.
 |receiptTime|long|Timestamp when the service provider received the corresponding service request|
 |responseTime|long|Timestamp when the response is created by the service provider|
 
-For more complex request, it may be better to use an event `payload` to carry an XML or JSON document (see `Tips` section below for more details).  This tutorial uses only a simple `response` property.
+For more complex service responses, it may be better to use an event `payload` to carry an XML or JSON document (see `Tips` section below for more details).  This tutorial uses only a simple `response` property.
 
 ### Default destination
 This event defines its default destination as `serviceResponse` on [FTLService channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLService.channel).  It is not absolutely required for the service itself, but it helps event publishers such as a [Mock Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#mock-service) to route the event to its most common destination.
@@ -94,7 +94,7 @@ You may have noticed that the property `expectedResponses` in the event [Service
 However, at the time of this writing, the event serializer for FTL destinations does not support `int` type.  Thus, you should always use `long` type for integer event properties.
 
 ### BE generated fields in FTL message format
-FTL messages published by BE applications contain the following fields.
+FTL messages published by BE applications contain the following additional fields.
 
 |Field|Type|Example|
 |---|---|---|
