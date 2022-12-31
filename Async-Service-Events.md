@@ -85,7 +85,7 @@ The function [onServiceResponse](https://github.com/learn-tibco-cep/AsyncService
 
 This function is executed for each event received on this destination.  It will retrieve the corresponding service handler, acquire necessary locks, and then let the handler's state-machine to process the event.
 
-## Tips on FTL Destinations
+## Tips on Events for FTL
 Following are some tips that may be helpful when you design events for FTL destinations.
 
 ### Do not use `int` type for event properties
