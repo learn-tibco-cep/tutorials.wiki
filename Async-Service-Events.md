@@ -85,8 +85,19 @@ The function [onServiceResponse](https://github.com/learn-tibco-cep/AsyncService
 
 This function is executed for each event received on this destination.  It will retrieve the corresponding service handler, acquire necessary locks, and then let the handler's state-machine to process the event.
 
-## Tips on Events for FTL
-Following are some tips that may be helpful when you design events for FTL destinations.
+## Tips
+Following are some tips that may be helpful when you design events and preprocessor functions.  Some of the tips are specifically for FTL destinations.
+
+### Acquire locks in preprocessor functions
+Locks are required for a multi-threaded process to serialize the updates of a stateful data object.  For example, the [ServiceResponse](#serviceresponse) event will lead to update to the state of a Handler object that matches the event `correlationId`.  The preprocessor function for this event will first acquire a lock on the `correlationId`, and so multiple response events for the same `correlationId` will be processed sequentially, and multiple updates to the handler state will not override each other.
+
+To avoid lock contention and dead lock situations, following good practices should be considered.
+* Acquire fine-grained locks so long as it is good enough for serialized execution, e.g., lock on a single handler object in this tutorial.
+* Acquire locks in event preprocessor function, instead of rule actions.  In a rule-based system such as BE, you have less control on the sequence of rule execution, and thus, locks acquired in rule actions may lead to unintended results.  You should avoid acquiring locks directly or indirectly in a rule action even when `Concurrent RTC` is used to reduce the overall performance hit of locks.
+* Do not acquire multiple locks in different order.  If an event preprocessor must acquire more than one locks, it increases the risk of dead-lock situation.  The order of locks in all such preprocessor functions must be evaluated together to avoid dead-lock scenarios.
+
+### Update state of concept instances in rules only
+It is normal to create a new concept instance and reset its properties in an event preprocessor function.  However, if a preprocessor function retrieves an existing concept instance from engine's working memory or a cluster cache or persistent store, all updates to the concept instance should be performed in a rule action.  Otherwise, if you update the concept directly in a preprocessor function, concurrent execution of multiple preprocessors may override each other, which may result in data loss.
 
 ### Do not use `int` type for event properties
 You may have noticed that the property `expectedResponses` in the event [ServiceRequest](#servicerequest) should not be a large number, and thus it could be defined to use `int` type, instead of the `long` type.
