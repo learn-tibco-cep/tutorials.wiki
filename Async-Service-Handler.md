@@ -41,8 +41,31 @@ It specifies the following flow of rules for managing the lifecycle of a client 
 ## Tips
 Following practical tips may be helpful when developing BE applications using the State Machine.
 
-### State timeout
-The state timeout rule, as used on the `Pending` state of this tutorial, is the most attractive feature of a state machine diagram.  It is the simplest and most visual way to implement any time-boxed activities.  It is also the only feature that does not have a straight-forward alternative implementation by using only plain rules and functions.
+### Implement time-boxed activity using state timeout
+The state timeout rule, as used by the `Pending` state of this tutorial, is the most attractive feature of a state machine diagram.  It is the simplest and the most visual way to implement time-boxed activities.  It is also the only feature that does not have a straight-forward alternative implementation by using only plain rules and functions, although you can find some options for special use-cases in the next tips.
+
+### Use synchronous functions for time-boxed request-reply activities
+BE provides standard catalog functions that can be used to perform synchronous request-and-reply activities that are time-boxed by a specified timeout parameter.
+
+For HTTP protocol, call `HTTP.sendRequest` function, which requires a target HTTP server URL and request configuration that can be constructed by using the function `HTTP.ConnectionInfo.createHTTPConnectionInfo`.
+
+For messaging protocols such as FTL or JMS, call `Event.requestEvent` function, which will send a request to a specified channel destination, and wait for a response event synchronously.
+
+This option is a good alternative to replace state-machine timeout if you expect only a single response for each outbound request.
+
+However, these synchronous calls will block the calling thread, and thus the following good practices should be considered to avoid overall performance issues of the BE engine.
+* Make the synchronous function calls in an event preprocessor function, and allocate enough threads to the corresponding channel destination, and thus a slow response will not significantly impact the overall system performance.
+* If a synchronous function must be called by a rule, the inference `agent class` for the rule must be configured to use `Concurrent RTC`, so such calls will not block the whole BE engine.
+* Do not call synchronous functions from timer-driven rules, i.e., rules that are fired by a timer event (e.g., [DelayedDispatch](https://github.com/learn-tibco-cep/AsyncService/blob/main/TestDriver/DelayedDispatch.rule) in the [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#test-driver)).  Activities triggered by a timer event should be short because they are all executed sequentially by a single timer thread.  Slow activities such as synchronous function calls to an external service may block the timer thread and result in delayed execution of subsequent timer events.
+* Whenever it is possible, you may use a `local channel destination` to dispatch a slow synchronous function call to a preprocessor function on a separate thread (e.g., the above referenced `DelayedDispatch` rule uses this approach).
+
+### Use timer event for time-boxed activities
+Timer event can be used to complete or interrupt an on-going activity.  Each timer event may specify a `closure` that identifies the context of a pending task, and thus it is another option to implement time-boxed activities without a state machine.  See the above referenced `Test Driver` for an example of timer event.
+
+However, the sequential execution of timer events is limited to a single BE engine.  For time-boxed activities that span multiple engines, you will have to use the `cluster scheduler` described in the next tip.
+
+### Use cluster scheduler for time-boxed activities that span multiple engines
+In a cluster of multiple BE engines, individual steps of a time-boxed activity may be performed by different engines in the cluster.  The time-box behavior of such activities can be implemented by a `cluster scheduler`, or the BE standard catalog function `Cluster.scheduleEvent`.  This feature will be described in a separate tutorial.
 
 ### Keep complex code out of state machine
 It is the best to keep the state machine diagram clean by extracting implementation details into rule-functions that can be edited outside of the state-machine editor.  For example, all actions in the state machine of this tutorial are simple calls to a rule-function.  Thus, most update during the development would not require opening and editing the state machine diagram.
