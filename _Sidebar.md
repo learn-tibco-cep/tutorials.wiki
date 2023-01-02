@@ -4,7 +4,7 @@
 * [State Machine for Async Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service)
   * [Event Definitions](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Events)
   * [Handler & State Machine](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Handler)
-  * FTL Destinations
+  * [Channel & Destinations](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Channels)
   * Stat Collection Util
   * Test Driver
   * Put It Together
