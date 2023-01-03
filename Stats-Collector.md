@@ -5,7 +5,7 @@ TIBCO BusinessEvents&reg; provides a few ways to collect application performance
 
 We'll discuss these features in separate tutorials.
 
-This tutorial includes a utility for aggregating and printing out performance statistics of detailed process steps.  This utility is implemented by using standard BE catalog functions, and included in the project folder [Stats](https://github.com/learn-tibco-cep/AsyncService/tree/main/Stats).
+The [Async Service](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service) tutorial includes a utility for aggregating and printing out performance statistics of detailed process steps.  This utility is implemented by using standard BE catalog functions, and included in the project folder [Stats](https://github.com/learn-tibco-cep/AsyncService/tree/main/Stats).
 
 ## Stats Collector Functions
 The stats utility can be called by using the following interface functions:
