@@ -5,7 +5,7 @@
   * [Event Definitions](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Events)
   * [Handler & State Machine](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Handler)
   * [Channel & Destinations](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Channels)
-  * Stat Collection Util
+  * [Performance Stats Collector](https://github.com/learn-tibco-cep/tutorials/wiki/Stats-Collector)
   * Test Driver
   * Put It Together
   * Practical Tips
