@@ -113,3 +113,8 @@ At its startup, a BE engine will start all FTL endpoints defined in the applicat
 be.channel.deactivate=/Channels/FTLService
 ```
 This property will remove the endpoints of service request and response from the startup of `Test Driver` instances.
+
+If Ignite cache agent is used, you can disable all channels in cache engines by setting the following property:
+```
+be.engine.cacheServer.channel.disable=true
+```
