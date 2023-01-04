@@ -12,7 +12,7 @@ The event contains the following properties.
 For more complex request, it may be better to use an event `payload` to carry an XML or JSON document (see `Tips` section below for more details).  This tutorial uses only a simple `message` property.
 
 ### Default destination
-This event defines its default destination as `clientRequest` on [FTLClient channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLClient.channel).  It is not absolutely required for the service itself, but it helps event publishers such as a [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#test-driver) to route the event to its most common destination.
+This event defines its default destination as `clientRequest` on [FTLClient channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLClient.channel).  It is not absolutely required for the service itself, but it helps event publishers such as a [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver) to route the event to its most common destination.
 
 ### Preprocessor function
 The function [onClientRequest](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onClientRequest.rulefunction) is assigned as the preprocessor function of the destination `clientRequest` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
@@ -39,7 +39,7 @@ The function [sendClientResponse](https://github.com/learn-tibco-cep/AsyncServic
 This event defines its default destination as `clientResponse` on [FTLClient channel](https://github.com/learn-tibco-cep/AsyncService/blob/main/Channels/FTLClient.channel).  Thus, events of this type will be routed to this destination unless specified otherwise.
 
 ### Preprocessor function
-The consumer of this event type, e.g., [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/State-Machine-for-Async-Service#test-driver), assigns a preprocessor function [onClientResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/TestDriver/onClientResponse.rulefunction) to the destination `clientResponse` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
+The consumer of this event type, e.g., [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver), assigns a preprocessor function [onClientResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/TestDriver/onClientResponse.rulefunction) to the destination `clientResponse` as shown in the [Demo.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/Demo.cdd).
 
 This function is executed for each event received on this destination.  The `Test Driver` uses this function to aggregate performance statistics of the end-to-end process.
 
