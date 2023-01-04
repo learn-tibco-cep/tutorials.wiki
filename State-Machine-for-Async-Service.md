@@ -1,4 +1,4 @@
-In this tutorial, we implement an asynchronous service by using a State Machine for the service handler.  Upon receipt of a client request, this service invokes other services, and collects multiple service responses, and then assembles and asynchronously returns a client response by using a FTL message endpoint.
+In this tutorial, we implement an asynchronous service by using a State Machine for the service handler.  Upon receipt of a client request, this service collects multiple responses from other data services, and then assembles and asynchronously returns a client response by using a FTL message endpoint.
 
 ## Key Concepts and Implementation Tips
 Besides the fact that asynchronous service is a common CEP application pattern, the implementation of this tutorial introduces the following concepts and practical tips that can be applied to other BE applications.
@@ -15,16 +15,28 @@ Besides the fact that asynchronous service is a common CEP application pattern, 
 This tutorial will not describe the details about how to create individual artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.
 
 ## Service Components
-List pages for service components here ...
+This tutorial implements 3 processing agents that interact with each other via FTL endpoints as shown in the following figure.
+
+![architecture](https://user-images.githubusercontent.com/6663438/210476397-3de49202-1a76-47a2-ab88-49a691f2d518.png)
+
+The `Async Service` agent is the main application component.  The design and implementation of a BE application typically involves artifacts of `Events`, `Concepts`, `Rules and Rule-functions`, and `Channels`.  The following linked pages explains the artifacts of `Async Service` agent in more detail.
+
+* [Event Definitions](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Events)
+* [Handler & State Machine](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Handler)
+* [Channel & Destinations](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Channels)
+* [Performance Stats Collector](https://github.com/learn-tibco-cep/tutorials/wiki/Stats-Collector)
 
 ## Mock Service
-Describe mock service here ...
+This tutorial includes a `Mock Service` that simulates a data service that returns multiple data responses for each received service request.  The implementation of the `Mock Service` is simply a preprocessor function in the project folder [TestMock](https://github.com/learn-tibco-cep/AsyncService/tree/main/TestMock).
 
 ## Test Driver
-Page for test driver and its configuration goes here ...
+The linked page [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver) describes a multi-threaded client simulator included as part of the tutorial.  It is used for end-to-end performance testing, and it also demonstrates a few practical implementation tips that can be applied to other BE applications.
+
+## Practical Tips
+In each of the above linked pages, a list of BE implementation tips are explained to help readers to understand the design of the corresponding application component.  These tips will help BE application developers to design and implement cleaner and more efficient applications.
 
 ## Source Code
-The complete BE project described in this tutorial can be downloaded from [AsyncService]().
+The complete BE project described in this tutorial can be downloaded from [AsyncService](https://github.com/learn-tibco-cep/AsyncService).  The Project [README](https://github.com/learn-tibco-cep/AsyncService/blob/main/README.md) also explains how to start all the components and collect performance stats.
 
 You may clone the `AsyncService` repository, and import it into your BE studio workspace as a `Existing TIBCO BE Studio Project`.
 
