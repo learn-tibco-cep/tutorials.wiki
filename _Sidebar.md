@@ -7,5 +7,3 @@
   * [Channel & Destinations](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Channels)
   * [Performance Stats Collector](https://github.com/learn-tibco-cep/tutorials/wiki/Stats-Collector)
   * [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver)
-  * Put It Together
-  * Practical Tips
