@@ -33,9 +33,9 @@ It specifies the following flow of rules for managing the lifecycle of a client 
 
 |Transition/State|Condition|Action|
 |---|---|---|
-|`Pending` to `Timeout` state|timeout of max wait|send local event /Events/HandleTimeout|
 |self transition to `Pending` state|received a ServiceResponse event|/RuleFunctions/handleServiceResponse|
 |transition out of `Pending` state|received all ServiceResponse events|/RuleFunctions/sendClientResponse|
+|`Pending` to `Timeout` state|timeout of max wait|send local event /Events/HandleTimeout|
 |transition out of `Timeout` state|received a HandleTimeout event|/RuleFunctions/sendClientResponse|
 |enter `End` state| |/RuleFunctions/updateStats & cleanup|
 
