@@ -27,22 +27,28 @@ The process completes whenever the number of received service responses is equal
 ## Handler State Machine
 Following figure is the `Symmetric Layout` of the state machine diagram in BE studio.
 
-<img width="498" alt="statemachine" src="https://user-images.githubusercontent.com/6663438/210157743-c36757fa-bd7c-44cc-8f0b-df2334704575.png">
+![asyncsm](https://user-images.githubusercontent.com/6663438/213339720-345ae4e4-0bb4-4d3a-ba55-7955e220518c.png)
 
 It specifies the following flow of rules for managing the lifecycle of a client request.
 
 |Transition/State|Condition|Action|
 |---|---|---|
-|in `Pending` state|timeout of max wait|/RuleFunctions/handleServiceTimeout|
-|self transition to `Pending` state|received a ServiceResponse|/RuleFunctions/handleServiceResponse|
-|transition out of `Pending` state|received all ServiceResponses|/RuleFunctions/sendClientResponse|
+|`Pending` to `Timeout` state|timeout of max wait|send local event /Events/HandleTimeout|
+|self transition to `Pending` state|received a ServiceResponse event|/RuleFunctions/handleServiceResponse|
+|transition out of `Pending` state|received all ServiceResponse events|/RuleFunctions/sendClientResponse|
+|transition out of `Timeout` state|received a HandleTimeout event|/RuleFunctions/sendClientResponse|
 |enter `End` state| |/RuleFunctions/updateStats & cleanup|
+
+Note that the `Pending` state timeout is not a thread-safe action.  To avoid race conditions, the timeout action simply sends a notification to a local channel destination, which is then attached by a preprocessor function [onHandleTimeout](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onHandleTimeout.rulefunction) that acquires necessary locks for thread-safety.
 
 ## Tips
 Following practical tips may be helpful when developing BE applications using the State Machine.
 
 ### Implement time-boxed activity using state timeout
 The state timeout rule, as used by the `Pending` state of this tutorial, is the most attractive feature of a state machine diagram.  It is the simplest and the most visual way to implement time-boxed activities.  It is also the only feature that does not have a straight-forward alternative implementation by using only plain rules and functions, although you can find some options for special use-cases in the next tips.
+
+### State timeout is not thread-safe
+Although the state timeout action is often used to cleanup time-boxed activities, it is important to understand that this action is not thread-safe.  It may lead to race conditions when an event is received at the same time that triggers a conflicting state transition.  This tutorial provides a preferred approach to avoid such race conditions when late events may be a concern.
 
 ### Use synchronous functions for time-boxed request-reply activities
 BE provides standard catalog functions that can be used to perform synchronous request-and-reply activities that are time-boxed by a specified timeout parameter.
