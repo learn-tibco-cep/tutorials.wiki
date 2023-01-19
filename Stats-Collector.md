@@ -14,7 +14,7 @@ The stats utility can be called by using the following interface functions:
 |---|---|
 |[initializeStats](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/initializeStats.rulefunction)|Configure constants, and create empty stats collection|
 |[addStat](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/addStat.rulefunction)|Add a value, e.g., elapsed time, to a specified stat name|
-|[removeStat](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/removeStat.rulefunction)|Remove a named stat from the collection, so it is reset|
+|[resetStat](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/resetStat.rulefunction)|Reset stats with specified min data count|
 |[getStatCount](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/getStatCount.rulefunction)|Return the count of values in a named stat|
 |[printStats](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/printStats.rulefunction)|Print out all stats in the collection|
 
@@ -27,17 +27,24 @@ Then, at the end of life of each handler, it calls [updateStats](https://github.
 * Use `addStat` to collect performance stats of the handler;
 * Use `printStats` to print out all stats periodically based on the value counts.
 
+Besides, a few more stats for steps in the preprocessor functions, such as acquiring locks or loading data from cache, are collected in the preprocessors [onClientRequest](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onClentRequest.rulefunction) and [onServiceResponse](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onServiceResponse.rulefunction).
+
 Following is a sample output of the stats collector:
 ```
-[Stats.printStats] [inference-class] [ServiceElapsed] count: 9042, avg: 0.088, max: 4.000, min: 0.000
-[Stats.printStats] [inference-class] [ServiceEnd2End] count: 9042, avg: 1.404, max: 39.000, min: 0.000
-[Stats.printStats] [inference-class] [Complete-HandleElapsed] count: 2982, avg: 1.634, max: 41.000, min: 0.000
-[Stats.printStats] [inference-class] [Complete-ExpectedResponses] count: 2982, avg: 3.027, max: 5.000, min: 1.000
-[Stats.printStats] [inference-class] [Timeout-ExpectedResponses] count: 18, avg: 3.389, max: 5.000, min: 1.000
-[Stats.printStats] [inference-class] [Timeout-HandleElapsed] count: 18, avg: 5009.000, max: 5042.000, min: 5002.000
+[Complete-HandleElapsed] reset: 61029, elapsed: 134556 ms, rate: 457.274/s, count: 500, avg: 73.314, max: 236.000, min: 3.000
+[Complete-ExpectedResponses] reset: 61027, elapsed: 134556 ms, rate: 457.259/s, count: 500, avg: 1.988, max: 3.000, min: 1.000
+[SendServiceRequest] reset: 61145, elapsed: 134556 ms, rate: 458.159/s, count: 503, avg: 0.266, max: 43.000, min: 0.000
+[ClientRequestDelay] reset: 61146, elapsed: 134556 ms, rate: 458.166/s, count: 503, avg: 2.054, max: 36.000, min: 0.000
+[ServiceElapsed] reset: 122026, elapsed: 134556 ms, rate: 914.266/s, count: 994, avg: 35.925, max: 144.000, min: 0.000
+[ServiceEnd2End] reset: 122026, elapsed: 134556 ms, rate: 914.266/s, count: 994, avg: 54.985, max: 236.000, min: 3.000
+[AcquireHandlerLock] reset: 122211, elapsed: 134556 ms, rate: 915.619/s, count: 991, avg: 1.356, max: 84.000, min: 0.000
+[RetrieveLockedHandler] reset: 122223, elapsed: 134556 ms, rate: 915.715/s, count: 992, avg: 2.288, max: 54.000, min: 0.000
+[ServiceResponseDelay] reset: 122225, elapsed: 134556 ms, rate: 915.715/s, count: 990, avg: 2.890, max: 45.000, min: 0.000
 ```
 
-This sample output includes 6 stats.  For example, the stat name `Complete-HandleElapsed` and `Complete-ExpectedResponses` present that of the 2982 completed client requests, the handler processing time was `1.634 ms` on average, and each client request received average of `3.027` service responses.
+This sample output includes 9 stats.  For example, the stat name `Complete-HandleElapsed` and `Complete-ExpectedResponses` present data from the last 500 of 61029 completed client requests, the handler life spanned `73.314 ms` on average, and each handler received average of `1.988` service responses.  The average request injection rate was 457.274/s.
+
+The stat name `ServiceElapsed` is the elapsed time of of the `Mock Service` for each service response, which is `35.925 ms` on average.  In other words, the handler waited a total of `72 ms` for 2 responses randomly delayed by the `Mock`, which is the majority of the handler's lifetime.
 
 ## Tips
 Following practical tips may be helpful in BE applications.
