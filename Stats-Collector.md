@@ -18,6 +18,10 @@ The stats utility can be called by using the following interface functions:
 |[getStatCount](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/getStatCount.rulefunction)|Return the count of values in a named stat|
 |[printStats](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/printStats.rulefunction)|Print out all stats in the collection|
 
+The function `resetStat` can be used to collect time-dependent stats that varies over time.  It is optionally called by the function `printStat` to restart counting after stats are printed out.  It is useful in case, e.g., when the system performance is worse after a reboot.  By resetting the counts periodically, you can print out the time-dependent trend of the collected stats.
+
+Sometimes, performance tests must not count the data collected immediately after an engine reboot due to its initial slow performance.  The `Stats` utility also provides functions to ignore such `pre-test` data.  Refer to the preprocessor function [onClientRequest](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onClentRequest.rulefunction) as an example for managing `pre-test` count.
+
 ## Examples
 In this tutorial, the `Async Service` handler uses this utility to collect stats on elapsed time of client and service requests, as well as number of service responses per client request.
 
