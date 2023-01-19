@@ -120,7 +120,7 @@ The value of `_nm_` or `_ns_` in a FTL message may be used to define the `Conten
 The value of `_payload_` in a FTL message can be read by a BE application the same way as any event payload, i.e., `myEvent@payload`.
 
 ### Send event using outbound channel destinations
-One way outbound messages are typically sent to the default destination of an event by calling the catalog function `sendEvent`, a specified destination by calling `routeTo`.  The timing of the event sent, however, depends on where these functions are invoked.
+One way outbound messages are typically sent to the default destination of an event by calling the catalog function `sendEvent`, or sent to a specified destination by calling `routeTo`.  The timing of the event sent, however, depends on where these functions are invoked.
 
 If `sendEvent` or `routeTo` are called from an event preprocessor function, or a timer event rule, the messages will be sent outbound immediately.  This is often a required behavior such as in the `Test Driver` and `Mock Service` of this tutorial where we want to send messages immediately when these functions are called.
 
