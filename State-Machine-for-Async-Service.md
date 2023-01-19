@@ -27,7 +27,9 @@ The `Async Service` agent is the main application component.  The design and imp
 * [Performance Stats Collector](https://github.com/learn-tibco-cep/tutorials/wiki/Stats-Collector)
 
 ## Mock Service
-This tutorial includes a `Mock Service` that simulates a data service that returns multiple data responses for each received service request.  The implementation of the `Mock Service` is simply a preprocessor function in the project folder [TestMock](https://github.com/learn-tibco-cep/AsyncService/tree/main/TestMock).
+This tutorial includes a `Mock Service` that simulates a data service that returns multiple data responses for each received service request.  The implementation of the `Mock Service` is simply a preprocessor function [onServiceRequest](https://github.com/learn-tibco-cep/AsyncService/tree/main/TestMock/onServiceRequest.rulefunction) in the project folder `TestMock`.  The function adds a random delay to each response message to simulate real-world service performances.
+
+The `Mock Service` also provides artifacts to simulate delayed batch processes.  The delayed batch process uses the same dispatching technique that are described in more detail in the following section for `Test Driver`.  The batch process, however, is not used by this `Async Service`, and thus it is disabled by setting the variable `Mock/BufferSize = 0`.
 
 ## Test Driver
 The linked page [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver) describes a multi-threaded client simulator included as part of the tutorial.  It is used for end-to-end performance testing, and it also demonstrates a few practical implementation tips that can be applied to other BE applications.
