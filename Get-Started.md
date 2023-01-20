@@ -28,9 +28,28 @@ The following video shows the steps to configure and run the application:
 [![BE Get Started 2](https://markdown-videos.deta.dev/youtube/yqOS3Sr4rWg)](https://youtu.be/yqOS3Sr4rWg)
 
 ## Source Code
-The complete BE project built by this tutorial can be downloaded from [Demo](https://github.com/learn-tibco-cep/Demo).
+The complete BE project built by this tutorial can be downloaded from [Demo](https://github.com/learn-tibco-cep/Demo).  The [README](https://github.com/learn-tibco-cep/Demo#readme) also describes the details of the artifacts that we have implemented in this tutorial.
 
 You may clone the `Demo` repository, and import it into your BE studio workspace as a `Existing TIBCO BE Studio Project`.
+
+## Tips
+By following the videos above, you have successfully developed and tested the first BE application from zero.  You may still not clearly understand how these artifacts worked together at runtime.  Developers from visual programming background may ask how I can visualize the path of the execution flow through the artifacts that we had spent 10 minutes to build.  You are not alone because this tutorial did not explain any of such magic in a rule-based system.
+
+To understand how a BE application works at runtime, you may want to read the BE online documentations at [docs.tibco.com](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/html/Default.htm).  However, following are a couple of quick-hit points that may help you to start with the most fundamental concepts.
+
+### Event-driven application is specified by CDD
+BE application is event-driven, and so all runtime activities start by events.  Inbound events arrive from channel destinations, which are specified in the Cluster Deployment Descriptor (CDD).  Whenever you want to find how a BE application works at runtime, you would start by looking at the CDD file.
+
+The [Configuration Guide](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/pdf/TIB_businessevents-enterprise_6.2.2_configuration-guide.pdf) describes everything that you can specify at deployment time about the runtime architecture and behavior of a BE application.  If you want to find only how inbound events are processed at runtime, however, you would start by looking at the [Input Destination](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/html/Default.htm#Configuration/CDD-Collections-Tab-Input-Destination-Settings-Reference.htm) settings in the CDD.  This section specifies the inbound message destinations and the associated preprocessor functions.
+
+The preprocessor functions are the start points of the runtime execution flow.  Based on the concepts and events retrieved or created by preprocessor functions, you would understand what rules or state machines will be triggered by the inbound events.  This is how an experienced BE developer will understand the runtime behavior of a BE application.
+
+For developers with visual programming background, BE studio generates a visualization of application artifacts, named `project view diagram`.  This diagram is, however, usually too complex to view, unless you understand which artifacts to filter out.
+
+### Rule system is a unique programming paradigm
+BE application is a rule-based system, which is a completely different programming paradigm than object oriented or functional programming.  When you develop a rule-based application, the rules, not the sequence of functional executions, are at the center of your thinking.  Some developers may have a difficult time to make such a paradigm shift, and thus implement a BE application using a functional design.  It is possible to implement a BE application as mostly functions but very little rules.  Doing so, however, would not take advantage of a rule system.
+
+In a BE application, you can implement rules either as standalone rulesets, or as transitions in a state machine.  Standalone rulesets are usually more flexible, and more performant at runtime.  To realize the benefits of a rule-based application design using the BE platform, you may read the first a few chapters of the [Architect's Guide](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/pdf/TIB_businessevents-enterprise_6.2.2_architects-guide.pdf), especially the section of [Runtime Inferencing](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/html/Default.htm#Architects-Guide/Runtime-Inferencing-Behavior.htm), which explains how rules in a BE application are executed at runtime.
 
 &nbsp;
 
