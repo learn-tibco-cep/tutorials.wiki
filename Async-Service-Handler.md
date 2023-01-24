@@ -34,12 +34,14 @@ It specifies the following flow of rules for managing the lifecycle of a client 
 |Transition/State|Condition|Action|
 |---|---|---|
 |self transition to `Pending` state|received a ServiceResponse event|/RuleFunctions/handleServiceResponse|
-|transition out of `Pending` state|received all ServiceResponse events|/RuleFunctions/sendClientResponse|
-|`Pending` to `Timeout` state|timeout of max wait|send local event /Events/HandleTimeout|
-|transition out of `Timeout` state|received a HandleTimeout event|/RuleFunctions/sendClientResponse|
-|enter `End` state| |/RuleFunctions/updateStats & cleanup|
+|transition `Pending` to `End`|received all ServiceResponse events|assert event /Events/HandlerExit|
+|`Pending` timeout to `End`|timeout of max wait|send event /Events/HandlerExit|
 
-Note that the `Pending` state timeout is not a thread-safe action.  To avoid race conditions, the timeout action simply sends a notification to a local channel destination, which is then attached by a preprocessor function [onHandleTimeout](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onHandleTimeout.rulefunction) that acquires necessary locks for thread-safety.
+Note that the `Pending` state timeout is not a thread-safe action.  To avoid race conditions, the timeout action sends a `HandlerExit` event to a local channel destination, which will execute a preprocessor function [onHandlerExit](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onHandlerExit.rulefunction) that acquires necessary locks for thread-safety.  After the preprocessor keeps it thread-safe, the rule [HandlerDone](https://github.com/learn-tibco-cep/AsyncService/blob/main/Rules/HandlerDone.rule) will perform the required activities, i.e., sending client response, updating stats, and cleaning up the handler.
+
+The normal transition from `Pending` to `End` after it successfully collected all expected service responses, on the other hand, will not send the `HandlerExit` event to its default destination.  It, instead, calls `assertEvent` to bypass the preprocessor, and to execute the HandlerDone` rule directly.  It is safe to do so because the normal state transition was triggered by the last service response event, and the event preprocessor has already acquired a lock to keep the actions thread-safe.
+
+This implementation demonstrates a good practice in BE applications that implements common actions in a rule, and use a preprocessor function as the optional gatekeeper to keep the actions thread-safe.
 
 ## Tips
 Following practical tips may be helpful when developing BE applications using the State Machine.
@@ -48,7 +50,7 @@ Following practical tips may be helpful when developing BE applications using th
 The state timeout rule, as used by the `Pending` state of this tutorial, is the most attractive feature of a state machine diagram.  It is the simplest and the most visual way to implement time-boxed activities.  It is also the only feature that does not have a straight-forward alternative implementation by using only plain rules and functions, although you can find some options for special use-cases in the next tips.
 
 ### State timeout is not thread-safe
-Although the state timeout action is often used to cleanup time-boxed activities, it is important to understand that this action is not thread-safe.  It may lead to race conditions when an event is received at the same time that triggers a conflicting state transition.  This tutorial provides a preferred approach to avoid such race conditions when late events may be a concern.  When the `Pending` state times out, it sends out a `HandleTimeout` event to a local channel destination, which is dispatched to a preprocessor function [onHandleTimeout](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onHandleTimeout.rulefunction) that acquires necessary locks to keep the actions thread-safe.
+Although the state timeout action is often used to cleanup time-boxed activities, it is important to understand that this action is not thread-safe.  It may lead to race conditions when an event is received at the same time that triggers a conflicting state transition.  This tutorial provides a preferred approach to avoid such race conditions when late events may be a concern.  When the `Pending` state times out, it sends a `HandlerExit` event to a local channel destination, which is dispatched to a preprocessor function [onHandlerExit](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onHandlerExit.rulefunction) that acquires necessary locks to keep the actions thread-safe.
 
 ### Use synchronous functions for time-boxed request-reply activities
 BE provides standard catalog functions that can be used to perform synchronous request-and-reply activities that are time-boxed by a specified timeout parameter.
@@ -75,6 +77,9 @@ In a cluster of multiple BE engines, individual steps of a time-boxed activity m
 
 ### Keep complex code out of state machine
 It is the best to keep the state machine diagram clean by extracting implementation details into rule-functions that can be edited outside of the state-machine editor.  For example, all actions in the state machine of this tutorial are simple calls to a rule-function.  Thus, most update during the development would not require opening and editing the state machine diagram.
+
+### Avoid complex state machine
+When you implement a use case that has a complex flow of activities, including exception handling such as retry on error, you may intend to use a complex composite of state machines to visually chain the flow of activities together.  **Do not do it!**  It is a better practice to keep each state machine simple and do only one thing.  For example, the state machine in this tutorial does only one thing, i.e., to collect multiple related responses in a specified time boundary.  Such state machines are functionally simple and stable, and can be viewed as utilities applicable in different application context.  If you complex use case requires data collections from multiple sources, or retry on error, you can use standalone rules to initiate multiple async handlers for different data sources or retries.  A big state machine that hardwires all business logic together is against the fundamental principles of a rule-based system, and will also lead to a maintenance nightmare when business requirements change or the system requires upgrade.
 
 ### Frozen BE studio UI
 It happens more frequently on MacOS.  Due to thread deadlocks between SWT and AWT in Eclipse UI, the BE studio UI may become not responsive when you try to open a state machine diagram or other artifacts.
