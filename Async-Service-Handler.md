@@ -27,7 +27,7 @@ The process completes whenever the number of received service responses is equal
 ## Handler State Machine
 Following figure is the `Symmetric Layout` of the state machine diagram in BE studio.
 
-![asyncsm](https://user-images.githubusercontent.com/6663438/213339720-345ae4e4-0bb4-4d3a-ba55-7955e220518c.png)
+![asyncsm](https://user-images.githubusercontent.com/6663438/214430676-b11e73ce-f453-4605-8a12-46e386554df9.png)
 
 It specifies the following flow of rules for managing the lifecycle of a client request.
 
