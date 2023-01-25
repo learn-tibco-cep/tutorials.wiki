@@ -14,7 +14,7 @@ The stats utility can be called by using the following interface functions:
 |---|---|
 |[initializeStats](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/initializeStats.rulefunction)|Configure constants, and create empty stats collection|
 |[addStat](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/addStat.rulefunction)|Add a value, e.g., elapsed time, to a specified stat name|
-|[resetStat](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/resetStat.rulefunction)|Reset stats with specified min data count|
+|[resetStats](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/resetStats.rulefunction)|Reset stats with specified min data count|
 |[getStatCount](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/getStatCount.rulefunction)|Return the count of values in a named stat|
 |[printStats](https://github.com/learn-tibco-cep/AsyncService/blob/main/Stats/printStats.rulefunction)|Print out all stats in the collection|
 
