@@ -34,6 +34,9 @@ The `Mock Service` also provides artifacts to simulate delayed batch processes. 
 ## Test Driver
 The linked page [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver) describes a multi-threaded client simulator included as part of the tutorial.  It is used for end-to-end performance testing, and it also demonstrates a few practical implementation tips that can be applied to other BE applications.
 
+## Ignite Cache and Performance Test
+A CDD file [DemoCache.cdd](https://github.com/learn-tibco-cep/AsyncService/blob/main/DemoCache.cdd) is configured to test the performance of this application with Apache Ignite cache.  The linked page [Ignite Cache](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) describes the configuration and test results.
+
 ## Practical Tips
 In each of the above linked pages, a list of BE implementation tips are explained to help readers to understand the design of the corresponding application component.  These tips will help BE application developers to design and implement cleaner and more efficient applications.
 
