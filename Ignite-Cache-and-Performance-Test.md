@@ -56,9 +56,9 @@ $BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n test -u test -c 
 As described in [README](https://github.com/learn-tibco-cep/AsyncService/blob/main/README.md), you may adjust the request rate of the test driver by setting the variables of `Test/RequestInterval` and `Test/Publishers`.
 
 ## Test Result
-We run one Ignite cache engine and one inference engine on 2 separate servers.  We set the test driver to use `10` publishers and each publisher publish requests with interval of `20 ms`, and thus the driver ingests requests at a rate of approximately `500/s`.  The mock service is configured to return 1-3 responses for each request, and thus it generates service responses at a rate of approximately `1000/s`.  Counting 1 client response per request, we generate a total FTL message rate of `2000/s` during this test.
+We run one Ignite cache engine and one inference engine on 2 separate servers.  We set the test driver to use `10` publishers and each publisher publish requests with interval of `20 ms`, and thus the driver ingests requests at a rate of approximately `500/s`.  The mock service is configured to return 1-3 responses for each request, and thus it generates service responses at a rate of approximately `1000/s`.  Counting 1 client response per request, we generated a total FTL message rate of `2000/s` during this test.
 
-The test driver printed out the following performance stats, which shows that the system handled the actual client requests at rate of `466.88/s`.  The actual elapsed time of the process is `69.413 ms`, which includes the message delay of `50 ms` deliberately by the mock service.  `0.74%` of the requests timed out due to race conditions when service response is received before the message handler is written in the cache.  This condition is left unhandled simply to test the implementation of timeout rules.
+The test driver printed out the following performance stats, which shows that the system handled the actual client requests at rate of `466.88/s`.  The actual elapsed time of the process is `69.413 ms`, which includes the message delay of `50 ms` deliberately added by the mock service.  `0.74%` of the requests timed out due to race conditions when service response is received before the message handler is written in the cache.  This condition is left unhandled simply to test the implementation of timeout rules.
 
 ```
 [Complete-ServerElapsed] reset: 31317, elapsed: 68041 ms, rate: 466.880/s, count: 450, avg: 61.356, max: 181.000, min: 3.000
@@ -67,7 +67,7 @@ The test driver printed out the following performance stats, which shows that th
 [Timeout-ClientElapsed] reset: 0, elapsed: 68041 ms, rate: 0.735/s, count: 50, avg: 10114.380, max: 10449.000, min: 10007.000
 ```
 
-More detailed performance stats are printed out by the inference engine as follows, which shows the fact that activities for FTL message delays or Ignite cache reads are all within `4 ms`.  The mock service adds a delay of `32.38 ms` per service response, which adds to total delay of `64.76 ms` for 2 responses per client requests.  This calculation demonstrates how the `Stats` utility can be used to print out detailed performance data and to identify system bottlenecks.
+More detailed performance stats are printed out by the inference engine as follows, which shows the fact that FTL message delays or Ignite cache read time are all within `4 ms`.  The mock service adds a delay of `32.38 ms` per service response, which sums to a total delay of `64.76 ms` for 2 responses per client request.  This calculation demonstrates how the `Stats` utility can be used to print out detailed performance data and help identify system bottlenecks.
 
 ```
 [ClientRequestDelay] reset: 30641, elapsed: 67493 ms, rate: 468.123/s, count: 954, avg: 3.655, max: 20.000, min: 3.000
@@ -85,12 +85,12 @@ More detailed performance stats are printed out by the inference engine as follo
 ```
 
 ## Tips
-This exercise of performance testing indicates that both FTL messaging and Apache Ignite cache perform very well when used by a BE application.  However, the Ignite cache is not persisted to a disk storage in this test.  If data persistence is turned on, the performance would depend largely on the speed of disk I/O of the storage device.
+This exercise of performance testing indicates that both FTL messaging and Apache Ignite cache perform very well when used by a BE application.  However, the Ignite cache is not persisted in this test.  If data persistence is turned on, the performance would depend largely on the speed of disk I/O of the storage device.
 
-Besides, we point out a few other practical tips as follows when Ignite is used as BE cache.
+Besides, the following practical tips would help the performance tuning when Ignite is used as BE cache.
 
-### Configure Ignite not to read from backup
-By default, Ignite uses `PRIMARY_SYNC` as the cache synchronization mode, which means that reading from backup node may return stale data.  To avoid such problem in a BE application, you should turn off the flag `Read from Backup` for Ignite cache in the CDD file.
+### Configure Ignite not to read from backup node
+By default, Ignite uses `PRIMARY_SYNC` as the cache synchronization mode, which means that reading from a backup node may return stale data.  To avoid such problem in a BE application, you should turn off the Ignite flag `Read from Backup` in the CDD file.
 
 ### Increase thread pool for cache writes
-Cache writes happen in post RTC in a BE application.  If cache writes become a bottleneck of the system, you may verify the problem by checking the `jstack` thread dump.  You can then improve the system performance by setting the property `Agent.AgentClass.threadcount` to a larger value, where `AgentClass` is the name of the agent class in the CDD.
+Cache writes in a BE application happen in post RTC.  If cache writes become a bottleneck of the system, you may verify the problem by checking the `WorkPool` threads in a `jstack` thread dump.  If most `WorkPool` threads are waiting on cache writes, you can improve the system performance by setting the property `Agent.AgentClass.threadcount` to a larger value, where `AgentClass` is the name of the inference agent class in the CDD.
