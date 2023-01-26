@@ -52,6 +52,9 @@ The state timeout rule, as used by the `Pending` state of this tutorial, is the 
 ### State timeout is not thread-safe
 Although the state timeout action is often used to cleanup time-boxed activities, it is important to understand that this action is not thread-safe.  It may lead to race conditions when an event is received at the same time that triggers a conflicting state transition.  This tutorial provides a preferred approach to avoid such race conditions when late events may be a concern.  When the `Pending` state times out, it sends a `HandlerExit` event to a local channel destination, which is dispatched to a preprocessor function [onHandlerExit](https://github.com/learn-tibco-cep/AsyncService/blob/main/RuleFunctions/Preprocessors/onHandlerExit.rulefunction) that acquires necessary locks to keep the actions thread-safe.
 
+### State timeout may be processed by any inference engine in a cluster
+When BE inference engines are deployed in cluster mode, state timeout actions may be performed by any inference engines in the cluster.  For example, in this tutorial, the mock service is also an inference engine.  When a mock engine is deployed with one or more default inference engines in the same cluster, the mock engine may accidentally pick up a handler timeout, which would be bad because the mock service is not setup to handle such timeout events.  To avoid such failures, we have set the CDD property `be.engine.cluster.scheduler=false` for the mock-service agent class, and so that mock engines will never process any scheduled timers, including the timeouts in state machines.
+
 ### Use synchronous functions for time-boxed request-reply activities
 BE provides standard catalog functions that can be used to perform synchronous request-and-reply activities that are time-boxed by a specified timeout parameter.
 
