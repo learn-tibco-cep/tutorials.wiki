@@ -1,15 +1,39 @@
 In this tutorial, we demonstrate how application data can be stored in various kinds of persistent stores.  The BusinessEvents platform supports many options for data persistence, and you can select or change a database at the application deployment time and so the performance requirements of the application are satisfied.
 
-This tutorial uses the [Open Library Data](https://openlibrary.org/developers/dumps) to demonstrate the CRUD (Create, Read, Update, and Delete) operations on persisted data in a BE application.  Thus, as your hardware resource permits, you may use this application to test the application performance and scalability with tens of millions of real-world data records.
+This tutorial uses the [Open Library Data](https://openlibrary.org/developers/dumps) to demonstrate the CRUD (Create, Read, Update, and Delete) operations on cached and/or persisted data in a BE application.  Thus, as your hardware resource allows, you may use this application to benchmark the application performance and scalability with tens of millions of real-world records of books, works, and authors.
 
-## Key Concepts and Implementation Tips
+## Installation and Configuration of Persistent Stores
+In a BE application, the cache and persistent store are configured in a Cluster Deployment Descriptor (CDD) file.  This tutorial includes multiple CDD files, each of which can be used to run the same application with a different kind of persistent data store.
+
+Depending on the hardware specification of the application runtime environment, you may adjust the following properties in the CDD file for the best performance of a BE application that uses cache and/or persistent stores.
+
+* `Agent.agent-class.threadcount = 24`.  It specifies the number of threads used by an inference engine to write data to a distributed cache.  The default value of `2` is usually too small for high data volumes.
+* `Agent.agent-class.dbthreadcount = 10`.  It specifies the number of threads used by an inference engine to write data to a persistent store with or without a distributed cache.  The default value of `2` is also too small for high data volumes.
+* `Agent.agent-class.dbOpsQueueSize = 40`.  It specifies the size of queue for pending database write jobs.  This number should be increased to 4-10 times of the `dbthreadcount`.
+
+More tunable properties are described in the [BusinessEvents Configuration Guide](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/pdf/TIB_businessevents-enterprise_6.2.2_configuration-guide.pdf).
+
+The following linked articles will describe steps to install and configure each type of cache and persistent option for deploying this tutorial.
+
+* Apache Ignite data grid with no persistence
+* Apache Ignite data grid with Postgresql as the backing store
+* Apache Ignite data grid with ActiveSpaces 4.x as the backing store
+* Apache Ignite data grid with Cassandra 4.1 as the backing store
+* ActiveSpaces 4.x as the persistent store with no cache cluster
 
 ## Prerequisites
 This tutorial will not describe the details about how to create individual BE application artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.  Since this project uses Apache Ignite cluster as data cache, The previous tutorial on [Ignite Cache performance](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) is also helpful to understand the configuration of Ignite cache.
 
-## Service Components
+## Implementation of CRUD Operations
+The BusinessEvents platform provides build-in utilities that enables application developers to easily implement CRUD database operations, which includes Create, Query, Update, and Delete operations for single data record and bulk of data records.  The following linked articles describe the implementation and practical tips used by the tutorial.
 
-## Unit Tests
+* Create new concepts
+* Query concepts
+* Update concepts
+* Delete concepts
+ 
+## Start and Test the Application
+
 
 ## Practical Tips
 In each of the above linked pages, a list of BE implementation tips are explained to help readers to understand the design of the corresponding application component.  These tips will help BE application developers to design and implement cleaner and more efficient applications.
