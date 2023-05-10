@@ -100,5 +100,10 @@ sudo systemctl restart postgresql-14
 ```
 
 ## Configure JDBC Connection
-The JDBC connection properties uses global variables that can be edited in `BooksPG.cdd`.  To match the database configuration in the previous sections, we can edit the CDD file to set the following variables.
+The JDBC connection in this tutorial uses global variables that can be configured in `BooksPG.cdd`.  To match the database configuration in the previous sections, we can edit the CDD file to set these variables.
 
+|Property Name|Value|
+|---|---|
+|tibco.clientVar.DB/dburl|jdbc:postgresql://dbhostname:5432/perfdb?currentSchema=public|
+|tibco.clientVar.DB/username|beuser|
+|tibco.clientVar.DB/password|beuserpw|
