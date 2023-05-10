@@ -107,3 +107,14 @@ The JDBC connection in this tutorial uses global variables that can be configure
 |tibco.clientVar.DB/dburl|jdbc:postgresql://dbhostname:5432/perfdb?currentSchema=public|
 |tibco.clientVar.DB/username|beuser|
 |tibco.clientVar.DB/password|beuserpw|
+
+## Start Cache and Inference Nodes
+You can then start cache and inference nodes that will store data in PostgreSQL on the specified database host.
+
+```
+# start a cache node
+$BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n cache-0 -u cache -c BooksPG.cdd Books.ear
+
+# start an inference node
+$BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n default-0 -u default -c BooksPG.cdd Books.ear
+```
