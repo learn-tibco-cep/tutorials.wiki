@@ -28,3 +28,77 @@ CREATE INDEX ix_D_Author_last_modified ON D_Author(last_modified_tm);
 ```
 
 The updated schema definition can be viewed at [perf.sql](https://github.com/learn-tibco-cep/Books/blob/main/Deployments/pg/perf.sql).
+
+## Install and Configure PostgreSQL server
+We follow the the [instructions](https://www.linuxshelltips.com/install-postgresql-rhel/) to install PostgreSQL on a RHEL 8 Linux server.
+
+```
+sudo dnf update
+sudo dnf module list postresql
+sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-8-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+sudo dnf -qy module disable postgresql
+sudo dnf install -y postgresql14-server
+sudo dnf install -y postgresql14-contrib
+```
+
+We then initialize the database and start the database server by using the default database folder of `/var/lib/pgsql/data`.
+
+```
+sudo /usr/pgsql-14/bin/postgresql-14-setup initdb
+sudo systemctl start postgresql-14
+sudo systemctl enable postgresql-14
+sudo systemctl status postgresql-14
+```
+
+### Create schema for tutorial application
+The schema definition files for the tutorial application are `$BE_HOME/bin/create_tables_postgres.sql` and `perf.sql`, so copy these 2 files to an accessible folder, e.g., `/tmp`.
+
+Create database user and define tutorial schema using these 2 scripts.
+
+```
+# start psql shell by the user postgres
+sudo su - postgres
+psql
+
+# create user and database
+postgres=# \du
+postgres=# CREATE USER beuser WITH ENCRYPTED PASSWORD 'beuserpw';
+postgres=# CREATE DATABASE perfdb;
+postgres=# GRANT ALL PRIVILEGES ON DATABASE perfdb to beuser;
+postgres=# \l
+
+# connect to the new database and create tutorial schema
+\c perfdb beuser 127.0.0.1
+\conninfo
+\i /tmp/create_tables_postgres.sql
+\i /tmp/perf.sql
+\dt
+\d d_author
+```
+
+### Configure postgresql service for remote access
+To make the PostgreSQL server accessible from remote client, edit the following 2 files.
+
+```
+sudo vi /var/lib/pgsql/14/data/postgresql.conf
+
+# edit the following IP address(es) to listen on:
+listen_addresses = '*'
+```
+
+```
+sudo vi /var/lib/pgsql/14/data/pg_hba.conf
+
+# add the following IPv4 remote connection:
+host	all	all	0.0.0.0/0	md5
+```
+
+Restart the database service:
+
+```
+sudo systemctl restart postgresql-14
+```
+
+## Configure JDBC Connection
+The JDBC connection properties uses global variables that can be edited in `BooksPG.cdd`.  To match the database configuration in the previous sections, we can edit the CDD file to set the following variables.
+
