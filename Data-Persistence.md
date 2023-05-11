@@ -15,11 +15,11 @@ More tunable properties are described in the [BusinessEvents Configuration Guide
 
 The following linked articles will describe steps to install and configure each type of cache and persistent option for deploying this tutorial.
 
-* Apache Ignite data grid with no persistence
-* Apache Ignite data grid with Postgresql as the backing store
-* Apache Ignite data grid with ActiveSpaces 4.x as the backing store
-* Apache Ignite data grid with Cassandra 4.1 as the backing store
-* ActiveSpaces 4.x as the persistent store with no cache cluster
+* [Apache Ignite data grid with no persistence](https://github.com/learn-tibco-cep/tutorials/wiki/Apache-Ignite-as-Cache)
+* [Apache Ignite data grid with PostgreSQL as the backing store](https://github.com/learn-tibco-cep/tutorials/wiki/Postgresql-as-Backing-Store)
+* [Apache Ignite data grid with ActiveSpaces 4.x as the backing store](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-as-Backing-Store)
+* [Apache Ignite data grid with Cassandra 4.1 as the backing store](https://github.com/learn-tibco-cep/tutorials/wiki/Cassandra-as-Backing-Store)
+* [ActiveSpaces 4.x as the persistent store with no cache cluster](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
 
 ## Prerequisites
 This tutorial will not describe the details about how to create individual BE application artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.  Since this project uses Apache Ignite cluster as data cache, The previous tutorial on [Ignite Cache performance](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) is also helpful to understand the configuration of Ignite cache.
