@@ -14,7 +14,7 @@ You may generate database schema for ActiveSpaces from the CDD and EAR file of t
 $BE_HOME/bin/be-storedeploy --propFile $BE_HOME/bin/be-storedeploy.tra -o /path/to/scriptsFolder/perf -c BooksAS4.cdd -s ACTIVESPACES Books.ear
 ```
 
-The AS table and index definitions will be written to a file as `/path/to/scriptFolder/perf.tibdg`.  To support direct queries on ActiveSpaces, we edited the schema  toad the following indexes.
+The AS table and index definitions will be written to a file as `/path/to/scriptFolder/perf.tibdg`.  To support direct queries on ActiveSpaces, we edited the schema file to add the following indexes.
 
 ```
 index create d_author author_revision_idx revision
@@ -26,7 +26,7 @@ index create d_book book_last_modified_idx last_modified
 The updated schema definition can be viewed at [perf.tibdg](https://github.com/learn-tibco-cep/Books/blob/main/Deployments/as/perf.tibdg).
 
 ## Install and Configure ActiveSpaces
-We download the ActiveSpaces installation package from [edelivery.tibco.com](https://edelivery.tibco.com/storefront/view-download.ep?sku=10306-4&version=4.8.1), and then follow the the [instructions](https://docs.tibco.com/pub/as/4.8.1/doc/pdf/TIB_as_4.8.1_installation.pdf) to install ActiveSpaces on a RHEL 8 Linux server.
+ActiveSpaces depends on [TIBCO FTL](https://www.tibco.com/products/tibco-ftl), so install FTL first as described in [Prerequisite](https://github.com/learn-tibco-cep/tutorials/wiki/Prerequisites).  We then download the ActiveSpaces installation package from [edelivery.tibco.com](https://edelivery.tibco.com/storefront/view-download.ep?sku=10306-4&version=4.8.1), and follow the the [instructions](https://docs.tibco.com/pub/as/4.8.1/doc/pdf/TIB_as_4.8.1_installation.pdf) to install ActiveSpaces on a RHEL 8 Linux server.
 
 ```
 unzip TIB_as_4.8.1_linux_x86_64.zip
@@ -34,80 +34,64 @@ cd TIB_as_4.8.1/rpm
 sudo yum install -y *.rpm
 ```
 
-We then initialize the database and start the database server by using the default database folder of `/var/lib/pgsql/data`.
+The ActiveSpaces will be installed under `TIBDG_ROOT = /opt/tibco/as/4.8`.  For this tutorial, you can use the sample scripts in `$TIBDG_ROOT/samples/scripts` to manage ActiveSpaces nodes.  By default, the sample scripts write FTL realm data to the same folder as the data of ActiveSpaces.  Since FTL cannot use a mounted shared drive to store realm data, we would create a local folder `/ftl-server`, and edit the sample script `$TIBDB_ROOT/samples/scripts/as-start-ftl6` to store realm data in this folder, i.e.,
 
 ```
-sudo /usr/pgsql-14/bin/postgresql-14-setup initdb
-sudo systemctl start postgresql-14
-sudo systemctl enable postgresql-14
-sudo systemctl status postgresql-14
+RSDIR="/ftl-server/realm_data"
+```
+
+We can then start an ActiveSpaces data grid as follows.
+
+```
+cd $TIBDG_ROOT/samples/scripts
+./as-start -r ashostname:8181 -d $WS/as4-data -g perf-grid
+```
+It is important to specify the hostname of the AS node, and so it is reachable from remote clients.  The command also specifies a folder for storing AS data, and the data grid name, i.e., `perf-grid`.
+
+You may check the data grid status by
+
+```
+$TIBDG_ROOT/bin/tibdg -r http://ashostname:8181 -g perf-grid status
+```
+
+You can shutdown the data grid and its associated FTL realm server as follows.
+
+```
+d $TIBDG_ROOT/samples/scripts
+./as-stop -r ashostname:8181 -g perf-grid
+./as-stop -r ashostname:8181
 ```
 
 ### Create schema for tutorial application
-The schema definition files for the tutorial application are `$BE_HOME/bin/create_tables_postgres.sql` and `perf.sql`, so copy these 2 files to an accessible folder, e.g., `/tmp`.
-
-Create database user and define tutorial schema using these 2 scripts.
+We can then create AS data schema for the tutorial by using the scripts generated in the previous step.
 
 ```
-# start psql shell by the user postgres
-sudo su - postgres
-psql
-
-# create user and database
-postgres=# \du
-postgres=# CREATE USER beuser WITH ENCRYPTED PASSWORD 'beuserpw';
-postgres=# CREATE DATABASE perfdb;
-postgres=# GRANT ALL PRIVILEGES ON DATABASE perfdb to beuser;
-postgres=# \l
-
-# connect to the new database and create tutorial schema
-\c perfdb beuser 127.0.0.1
-\conninfo
-\i /tmp/create_tables_postgres.sql
-\i /tmp/perf.sql
-\dt
-\d d_author
+$TIBDG_ROOT/bin/tibdg -r http://ashostname:8181 -g perf-grid -s $BE_HOME/bin/create_tables_as.tibdg
+$TIBDG_ROOT/bin/tibdg --http-timeout 60 -r http://ashostname:8181 -g perf-grid -s /path/to/scriptsFolder/perf.tibdg
 ```
 
-### Configure postgresql service for remote access
-To make the PostgreSQL server accessible from remote client, edit the following 2 files.
+You may verify that tables are created correctly in ActiveSpaces.
 
 ```
-sudo vi /var/lib/pgsql/14/data/postgresql.conf
-
-# edit the following IP address(es) to listen on:
-listen_addresses = '*'
+$TIBDG_ROOT/bin/tibdg -r http://ashostname:8181 -g perf-grid table list
 ```
 
-```
-sudo vi /var/lib/pgsql/14/data/pg_hba.conf
-
-# add the following IPv4 remote connection:
-host	all	all	0.0.0.0/0	md5
-```
-
-Restart the database service:
-
-```
-sudo systemctl restart postgresql-14
-```
-
-## Configure JDBC Connection
-The JDBC connection in this tutorial uses global variables that can be configured in `BooksPG.cdd`.  To match the database configuration in the previous sections, we can edit the CDD file to set these variables.
+## Configure ActiveSpaces Connection
+The ActiveSpaces connection properties in this tutorial can be configured in `BooksAS4.cdd`.  You can edit the CDD file to set the following variables.
 
 |Property Name|Value|
 |---|---|
-|tibco.clientVar.DB/dburl|jdbc:postgresql://dbhostname:5432/perfdb?currentSchema=public|
-|tibco.clientVar.DB/username|beuser|
-|tibco.clientVar.DB/password|beuserpw|
+|tibco.clientVar.ASDG/realmurl|http://ashostname:8181|
+|tibco.clientVar.ASDG/grid|perf-grid|
+|tibco.clientVar.ASDG/tibdg_timeout|30|
 
 ## Start Cache and Inference Nodes
-You can then start cache and inference nodes that will store data in PostgreSQL on the specified database host.
+You can then start cache and inference nodes that will store data in ActiveSpaces on a specified ActiveSpaces host.
 
 ```
 # start a cache node
-$BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n cache-0 -u cache -c BooksPG.cdd Books.ear
+$BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n cache-0 -u cache -c BooksAS4.cdd Books.ear
 
 # start an inference node
-$BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n default-0 -u default -c BooksPG.cdd Books.ear
+$BE_HOME/bin/be-engine --propFile $BE_HOME/bin/be-engine.tra -n default-0 -u default -c BooksAS4.cdd Books.ear
 ```
