@@ -25,16 +25,13 @@ index create d_book book_last_modified_idx last_modified
 
 The updated schema definition can be viewed at [perf.tibdg](https://github.com/learn-tibco-cep/Books/blob/main/Deployments/as/perf.tibdg).
 
-## Install and Configure PostgreSQL server
-We follow the the [instructions](https://www.linuxshelltips.com/install-postgresql-rhel/) to install PostgreSQL on a RHEL 8 Linux server.
+## Install and Configure ActiveSpaces
+We download the ActiveSpaces installation package from [edelivery.tibco.com](https://edelivery.tibco.com/storefront/view-download.ep?sku=10306-4&version=4.8.1), and then follow the the [instructions](https://docs.tibco.com/pub/as/4.8.1/doc/pdf/TIB_as_4.8.1_installation.pdf) to install ActiveSpaces on a RHEL 8 Linux server.
 
 ```
-sudo dnf update
-sudo dnf module list postresql
-sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-8-x86_64/pgdg-redhat-repo-latest.noarch.rpm
-sudo dnf -qy module disable postgresql
-sudo dnf install -y postgresql14-server
-sudo dnf install -y postgresql14-contrib
+unzip TIB_as_4.8.1_linux_x86_64.zip
+cd TIB_as_4.8.1/rpm
+sudo yum install -y *.rpm
 ```
 
 We then initialize the database and start the database server by using the default database folder of `/var/lib/pgsql/data`.
