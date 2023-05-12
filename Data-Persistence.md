@@ -27,10 +27,9 @@ This tutorial will not describe the details about how to create individual BE ap
 ## Implementation of CRUD Operations
 The BusinessEvents platform provides build-in utilities that enables application developers to easily implement CRUD database operations, which includes Create, Query, Update, and Delete operations for single data record and bulk of data records.  The following linked articles describe the implementation and practical tips used by the tutorial.
 
-* Create new concepts
-* Query concepts
-* Update concepts
-* Delete concepts
+* [Create or Update concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Create-or-Update-Concepts)
+* [Query concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Query-Concepts)
+* [Delete concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Delete-Concepts)
  
 ## Start and Test the Application
 
