@@ -16,7 +16,6 @@
     * [Cassandra as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/Cassandra-as-Backing-Store)
     * [ActiveSpaces Store](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
   * Implementing CRUD Operations
-    * Create Concepts
-    * Update Concepts
-    * Query Concepts
-    * Delete Concepts
+    * [Create or Update Concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Create-or-Update-Concepts)
+    * [Query Concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Query-Concepts)
+    * [Delete Concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Delete-Concepts)
