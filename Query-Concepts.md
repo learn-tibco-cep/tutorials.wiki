@@ -1,0 +1,1 @@
+The BusinessEvents platform supports a few different ways to retrieve data from application cache and/or a persistent store.
