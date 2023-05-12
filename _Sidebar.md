@@ -9,8 +9,14 @@
   * [Test Driver](https://github.com/learn-tibco-cep/tutorials/wiki/Async-Service-Test-Driver)
   * [Ignite Cache](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test)
 * [Data Persistence](https://github.com/learn-tibco-cep/tutorials/wiki/Data-Persistence)
-  * [Apache Ignite as Cache](https://github.com/learn-tibco-cep/tutorials/wiki/Apache-Ignite-as-Cache)
-  * [PostgreSQL as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/Postgresql-as-Backing-Store)
-  * [ActiveSpaces as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-as-Backing-Store)
-  * [Cassandra as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/Cassandra-as-Backing-Store)
-  * [ActiveSpaces Store](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
+  * Persistence Options
+    * [Apache Ignite as Cache](https://github.com/learn-tibco-cep/tutorials/wiki/Apache-Ignite-as-Cache)
+    * [PostgreSQL as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/Postgresql-as-Backing-Store)
+    * [ActiveSpaces as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-as-Backing-Store)
+    * [Cassandra as Backing Store](https://github.com/learn-tibco-cep/tutorials/wiki/Cassandra-as-Backing-Store)
+    * [ActiveSpaces Store](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
+  * Implementing CRUD Operations
+    * Create Concepts
+    * Update Concepts
+    * Query Concepts
+    * Delete Concepts
