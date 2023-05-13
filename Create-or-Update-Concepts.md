@@ -22,6 +22,6 @@ More complex use cases may require lock and fetch multiple concepts.  When multi
 In certain special use cases, you may need to create concepts and save them to a persistent store immediately from an event preprocessor, and so you do not have to rely on the Post-RTC process.  You may implement such behavior as follows.
 
 * Create transient concepts by calling `Instance.createTransientInstanceXXX()` or `Instance.newTransientInstance()`;
-* Save the transient concepts by calling `Store.Util.put()` or `Store.Util.putAll().
+* Save the transient concepts by calling `Store.Util.put()` or `Store.Util.putAll()`.
 
 Since the transient concepts will not be added to the rules working memory, they will be out of the scope once the preprocessor function exits, and thus deleted by GC.
