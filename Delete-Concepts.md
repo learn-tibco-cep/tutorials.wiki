@@ -1,4 +1,4 @@
-Persistent data can be deleted by a few different ways in a BE application.  We describe the common approaches for concept deletion in this article.
+BE applications can delete persistent data by using a few different approaches.  We describe common implementation of delete operations in this article.
 
 ## Configured Expiration
 Concepts can be configured in the CDD file to expire, and thus automatically deleted after a specified Time-To-Live (Concept TTL).
@@ -34,9 +34,9 @@ Store.open("http://localhost:8181", "d_bookauthorxref");
 Store.delete("http://localhost:8181", "d_bookauthorxref", con);
 ```
 
-You may also call `Store.deleteAll()` to delete multiple concepts of given primary-keys.
+You may also call `Store.deleteAll()` to delete multiple concepts of given set of primary-keys.
 
-However, this approach works only for concepts that explicitly specify one or more primary-key fields in the CDD file.  The following code for deleting an `Author` that uses `extId` as its implicit primary-key, does not work in the current release of BE 6.2.2, unfortunately.
+However, this approach works only for concepts that explicitly specify one or more primary-key fields in the CDD file.  The following code for deleting an `Author` does not work in the current release of BE 6.2.2, because the concept `Author` uses `extId` as its implicit primary-key.
 ```
 Concept con = Instance.newInstance("/Concepts/Author", "/authors/OL884910A/10");
 Store.open("http://localhost:8181", "d_bookauthorxref");
@@ -45,11 +45,21 @@ Instance.deleteInstance(con);
 ```
 
 ## Delete Query
-You may delete bulk of concepts from Apache Ignite cache by using `native query`.  As shown in the function [deleteRevisions](https://github.com/learn-tibco-cep/Books/blob/main/Query/deleteRevisions.rulefunction), the following code deletes all Books from Ignite cache with `revision < 0`.
+You may delete bulk of concepts from Apache Ignite cache by using a `native query`.  As shown in the function [deleteRevisions](https://github.com/learn-tibco-cep/Books/blob/main/Query/deleteRevisions.rulefunction), the following code deletes all Books of `revision < 0` from Ignite cache.
 
 ```
 String sql = "native-query: delete from be_gen_concepts_books where revision < 0";
 Object list = Query.Util.executeInQuerySession("query-class", sql, null, false, -1);
 ```
 
-Note, however, when the CDD specifies object default to use `Limited Cache`, the cache query will apply to only objects that are already loaded in the cache, which may not include all data in the persistent backing store.
+Note, however, when the CDD specifies object default to use `Limited Cache`, cache queries will apply to only objects that are already loaded in the cache, which may not include all data in the persistent backing store.
+
+To delete bulk of concepts from a persistent store based on a query filter, you may want to use the `Store catalog function` as follows.
+```
+String sql = "delete from d_books where revision < 0";
+long count = Store.executeUpdate("http://localhost:8181", sql);
+```
+
+Unfortunately, this does not work for ActiveSpaces stores in the current version of BE.  In this tutorial, the function [deleteRevisions](https://github.com/learn-tibco-cep/Books/blob/main/Query/deleteRevisions.rulefunction) uses an ActiveSpaces Java API to perform such delete operations, as implemented by a [CustomFunction](https://github.com/learn-tibco-cep/Books/blob/main/JavaSrc/com/custom/CustomFunction.java).
+
+For RDBMS stores, you may simply use direct JDBC calls to perform bulk deletes, i.e., by using RDBMS catalog function `Database.executeSQL()`.
