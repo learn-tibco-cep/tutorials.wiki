@@ -2,6 +2,9 @@ In this tutorial, we demonstrate how application data can be stored in various k
 
 This tutorial uses the [Open Library Data](https://openlibrary.org/developers/dumps) to demonstrate the CRUD (Create, Read, Update, and Delete) operations on cached and/or persisted data in a BE application.  Thus, as your hardware resource allows, you may use this application to benchmark the application performance and scalability with tens of millions of real-world records of books, works, and authors.
 
+## Prerequisites
+This tutorial will not describe the details about how to create individual BE application artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.  Since this project uses Apache Ignite cluster as data cache, The previous tutorial on [Ignite Cache performance](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) is also helpful to understand the configuration of Ignite cache.
+
 ## Installation and Configuration of Persistent Stores
 In a BE application, the cache and persistent store are configured in a Cluster Deployment Descriptor (CDD) file.  This tutorial includes multiple CDD files, each of which can be used to run the same application with a different kind of persistent data store.
 
@@ -21,9 +24,6 @@ The following linked articles will describe steps to install and configure each 
 * [Apache Ignite data grid with Cassandra 4.1 as the backing store](https://github.com/learn-tibco-cep/tutorials/wiki/Cassandra-as-Backing-Store)
 * [ActiveSpaces 4.x as the persistent store with no cache cluster](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
 
-## Prerequisites
-This tutorial will not describe the details about how to create individual BE application artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.  Since this project uses Apache Ignite cluster as data cache, The previous tutorial on [Ignite Cache performance](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) is also helpful to understand the configuration of Ignite cache.
-
 ## Implementation of CRUD Operations
 The BusinessEvents platform provides build-in utilities that enables application developers to easily implement CRUD database operations, which includes Create, Query, Update, and Delete operations for single data record and bulk of data records.  The following linked articles describe the implementation and practical tips used by the tutorial.
 
@@ -32,7 +32,30 @@ The BusinessEvents platform provides build-in utilities that enables application
 * [Delete concepts](https://github.com/learn-tibco-cep/tutorials/wiki/Delete-Concepts)
  
 ## Start and Test the Application
+The [README](https://github.com/learn-tibco-cep/Books/blob/main/README.md) describes the steps to start BE engine nodes for this tutorial application.  Third-party persistent store services are described in the linked articles in the previous section.
 
+This tutorial implemented all performance test activities as HTTP services, and thus you can perform all tests by using an HTTP client, e.g., `curl`.
+
+The script [start](https://github.com/learn-tibco-cep/Books/blob/main/Deployments/start) is a sample used to start multiple required BE engine processes.
+
+The script [request](https://github.com/learn-tibco-cep/Books/blob/main/Deployments/request) packages a few requests for basic performance tests.  For example, you may test the performance of batched load and updates by using the following steps.
+
+```
+# Load some Open Library data from OL data dump files 
+./request load
+# Verify resulting data counts
+./request
+
+# batch update some books and authors
+./request update
+# verify resulting data counts again
+./request
+
+# batch delete and revoke changes in the previous step
+./request revoke
+# verify resulting data counts again
+./request
+```
 
 ## Practical Tips
 In each of the above linked pages, a list of BE implementation tips are explained to help readers to understand the design of the corresponding application component.  These tips will help BE application developers to design and implement cleaner and more efficient applications.
