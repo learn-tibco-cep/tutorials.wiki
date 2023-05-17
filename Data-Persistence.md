@@ -3,7 +3,7 @@ In this tutorial, we demonstrate how application data can be stored in various k
 This tutorial uses the [Open Library Data](https://openlibrary.org/developers/dumps) to demonstrate the CRUD (Create, Read, Update, and Delete) operations on cached and/or persisted data in a BE application.  Thus, as your hardware resource allows, you may use this application to benchmark the application performance and scalability with tens of millions of real-world records of books, works, and authors.
 
 ## Prerequisites
-This tutorial will not describe the details about how to create individual BE application artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.  Since this project uses Apache Ignite cluster as data cache, The previous tutorial on [Ignite Cache performance](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) is also helpful to understand the configuration of Ignite cache.
+This tutorial will not describe the details about how to create individual BE application artifacts from scratch.  Beginner BE developer may refer to the previous tutorial, [Get Started](https://github.com/learn-tibco-cep/tutorials/wiki/Get-Started), to learn about the steps for creating key BE artifacts in BE studio.  Since this project uses Apache Ignite cluster as data cache, The previous tutorial on [Ignite Cache performance](https://github.com/learn-tibco-cep/tutorials/wiki/Ignite-Cache-and-Performance-Test) is also helpful to understand the deployment and configuration of BE application with Ignite cache.
 
 ## Installation and Configuration of Persistent Stores
 In a BE application, the cache and persistent store are configured in a Cluster Deployment Descriptor (CDD) file.  This tutorial includes multiple CDD files, each of which can be used to run the same application with a different kind of persistent data store.
@@ -24,6 +24,15 @@ The following linked articles will describe steps to install and configure each 
 * [Apache Ignite data grid with Cassandra 4.1 as the backing store](https://github.com/learn-tibco-cep/tutorials/wiki/Cassandra-as-Backing-Store)
 * [ActiveSpaces 4.x as the persistent store with no cache cluster](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
 
+## Choose a Persistence Strategy
+The BusinessEvents platform supports more data persistence approaches, although this tutorial covers only the above 5 configurations.  To choose an appropriate implementation for data persistence, you need to consider the following factors.
+
+* Performance requirements of the data persistence implementation
+* The ease of management of the production environment
+* The development effort required to implement CRUD operations required by the application
+
+The article [Select a Persistence Store]() describes my personal strategy that may help you to make a correct choice for a cache/store for your application.
+ 
 ## Implementation of CRUD Operations
 The BusinessEvents platform provides build-in utilities that enables application developers to easily implement CRUD database operations, which includes Create, Query, Update, and Delete operations for single data record and bulk of data records.  The following linked articles describe the implementation and practical tips used by the tutorial.
 
