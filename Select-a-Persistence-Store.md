@@ -12,7 +12,7 @@ Based on typical use-cases of BE applications, I consider the ActiveSpaces data-
 1. [Unclustered BE engines with managed store of ActiveSpaces 4.x data-grid](https://github.com/learn-tibco-cep/tutorials/wiki/ActiveSpaces-Store)
 1. In-memory BE engines interacting with standalone ActiveSpaces 4.x data-grid or PostgreSQL/RDBMS database
 
-This tutorial contains examples for the first 2 options and you can follow the above links for more details on their configuration.  The third option may be covered by a future tutorial.
+This tutorial contains examples for the first 2 options and you can follow the above links for more details about their configuration.  The third option may be covered by a future tutorial.
 
 The following sections will summarize the benefits of each of the options and describe which option may be the most suitable for your application.
 
@@ -29,7 +29,7 @@ This configuration has a few benefits:
   * Cluster-wide event scheduler
   * Query agent and features, such as continuous query
 * Ease of development and migration
-  * All APIs map directly to that of previous BE versions using legacy AS 2.x cache
+  * All APIs map directly to that of previous BE versions that use a legacy AS 2.x cache
 
 This option would be the most suitable configuration if your application requires the performance of a cache by an in-memory data-grid, and the deployment environment has enough memory resources for the data-grid, or if you want to migrate an existing BE application that uses the legacy AS 2.x cache.
 
@@ -55,3 +55,20 @@ These features may be supported by a future release, but at present, you will ha
 Therefore, if your application does not require the extra effort to maintain an Apache Ignite cache cluster and a third-party database, this option using a managed ActiveSpaces data-grid would be a perfectly suitable solution that actually provides the maximal flexibility to scale the production environment on premise or in cloud.
 
 ## Standalone Data Store
+In this configuration, BE inference engines will run as in-memory processes, and they interact with a standalone data-grid or database exactly the same as a common multi-tier application.  In this configuration, I would pick either ActiveSpaces 4.x data-grid or a PostgreSQL/RDBMS as the data store because the BE platform provides catalog functions for accessing data in these data stores.
+
+The key benefits of this configuration are
+
+* Simplest deployment architecture
+  * Inference engines are completely de-coupled from data persistence, and thus can be scaled independently;
+  * Data in the standalone data-grid or database can be shared with other third-party applications.
+* Ease of development
+  * Core BE features are all available in this configuration
+  * For ActiveSpaces, the `CEP Store` catalog functions can be used to implement data CRUD operations
+  * For PostgreSQL or other RDBMS with JDBC support, the `RDBMS` catalog functions can be used to implement data CRUD operations
+  * BE concept definitions do not have to match database schema exactly, because the catalog functions support free SQL statements
+  * You also have the option to generate BE concepts that match database tables/views by using `DBConcepts` as described in the [Data Modeling Developer's Guide](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/pdf/TIB_businessevents-enterprise_6.2.2_data-mod-developers-guide.pdf).
+
+However, similar to the other unclustered options, you also need to implement your own solution for global locks and schedulers if your application requires so.
+
+Therefore, this option should be your best choice if you are migrating a BE application that does not use the legacy AS 2.x cache, or if your new application requires data sharing across multiple third-party applications.
