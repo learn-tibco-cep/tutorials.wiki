@@ -55,7 +55,7 @@ These features may be supported by a future release, but at present, you will ha
 Therefore, if your application does not require the extra effort to maintain an Apache Ignite cache cluster and a third-party database, this option using a managed ActiveSpaces data-grid would be a perfectly suitable solution that actually provides the maximal flexibility to scale the production environment on premise or in cloud.
 
 ## Standalone Data Store
-In this configuration, BE inference engines will run as in-memory processes, and they interact with a standalone data-grid or database exactly the same as a common multi-tier application.  In this configuration, I would pick either ActiveSpaces 4.x data-grid or a PostgreSQL/RDBMS as the data store because the BE platform provides catalog functions for accessing data in these data stores.
+In this configuration, BE inference engines will run as in-memory processes, and they interact with a standalone data-grid or database in exactly the same way as what a common multi-tiered application does.  In this configuration, I would pick either ActiveSpaces 4.x data-grid or a PostgreSQL/RDBMS as the data store because the BE platform provides catalog functions for accessing data in these data stores.
 
 The key benefits of this configuration are
 
@@ -66,7 +66,7 @@ The key benefits of this configuration are
   * Core BE features are all available in this configuration
   * For ActiveSpaces, the `CEP Store` catalog functions can be used to implement data CRUD operations
   * For PostgreSQL or other RDBMS with JDBC support, the `RDBMS` catalog functions can be used to implement data CRUD operations
-  * BE concept definitions do not have to match database schema exactly, because the catalog functions support free SQL statements
+  * BE concept definitions do not have to match database schema exactly, because the catalog functions support free-form SQL statements
   * You also have the option to generate BE concepts that match database tables/views by using `DBConcepts` as described in the [Data Modeling Developer's Guide](https://docs.tibco.com/pub/businessevents-enterprise/6.2.2/doc/pdf/TIB_businessevents-enterprise_6.2.2_data-mod-developers-guide.pdf).
 
 However, similar to the other unclustered options, you also need to implement your own solution for global locks and schedulers if your application requires so.
