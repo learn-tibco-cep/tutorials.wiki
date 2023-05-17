@@ -31,7 +31,7 @@ The BusinessEvents platform supports more data persistence approaches, although 
 * The ease of management of the production environment
 * The development effort required to implement CRUD operations required by the application
 
-The article [Select a Persistence Store]() describes my personal strategy that may help you to make a correct choice for a cache/store for your application.
+The article [Select a Persistence Store](https://github.com/learn-tibco-cep/tutorials/wiki/Select-a-Persistence-Store) describes my personal strategy that may help you to make a correct choice for a cache/store for your application.
  
 ## Implementation of CRUD Operations
 The BusinessEvents platform provides build-in utilities that enables application developers to easily implement CRUD database operations, which includes Create, Query, Update, and Delete operations for single data record and bulk of data records.  The following linked articles describe the implementation and practical tips used by the tutorial.
