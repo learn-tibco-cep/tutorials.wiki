@@ -65,3 +65,16 @@ Object iter = Store.query("http://localhost:8181", sql, null, null, null);
 Object row = Collections.Iterator.next(iter);
 long count = Store.Item.getLong(row, "c");
 ```
+
+## Query Agent
+A query agent provides a couple of special features that help trigger activities based on realtime data.
+
+### Entity Aggregation
+The `CEP Query` catalog functions include a set of aggregation functions under `Datagrid.Aggregate`, which can be used to generate notifications based on a specified threshold of an aggregated value.
+
+For example, the function [onAggregateQuery](https://github.com/learn-tibco-cep/Books/blob/main/Query/Preprocessors/onAggregateQuery.rulefunction) in this tutorial demonstrates how the `filterCount` or `groupCount` of a specified concept may be evaluated on-demand by a query agent.  The query agent may send out a notification event based on the aggregation result.
+
+### Continuous Query
+A query agent may start a continuous query at the startup of the agent, or by a scheduler, or upon receipt of an event.  Whenever a dataset update happens, it will call a callback function, where a specified action will be performed.
+
+In this tutorial, the function [continuousCount](https://github.com/learn-tibco-cep/Books/blob/main/Query/continuousCount.rulefunction) implements a continuous query that specifies a callback function [bqlCallback](https://github.com/learn-tibco-cep/Books/blob/main/Query/bqlCallback.rulefunction).  When a query agent starts, it is configured to start 3 of continuous queries as implemented startup function [startContinuousQuery](https://github.com/learn-tibco-cep/Books/blob/main/Query/startContinuousQuery.rulefunction).  Therefore, you can check the logs printed by the callback function whenever a new concept is created.
