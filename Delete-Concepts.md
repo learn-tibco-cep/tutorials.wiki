@@ -54,7 +54,7 @@ Object list = Query.Util.executeInQuerySession("query-class", sql, null, false, 
 
 Note, however, when the CDD specifies object default to use `Limited Cache`, cache queries will apply to only objects that are already loaded in the cache, which may not include all data in the persistent backing store.
 
-To delete bulk of concepts from a persistent store based on a query filter, you may want to use the `Store catalog function` as follows.
+To delete bulk of concepts from a persistent store based on a query filter, you may want to use `CEP Store` catalog functions as follows.
 ```
 String sql = "delete from d_book where revision < 0";
 long count = Store.executeUpdate("http://localhost:8181", sql);
