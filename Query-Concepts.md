@@ -7,7 +7,9 @@ In principle, you can read multiple concepts of a given set of primary keys by a
 
 For concepts that specify explicit primary keys in the CDD file, you may read a concept by calling a similar catalog function `Cluster.DataGrid.CacheLoadConceptByKeysByUri()`.  Unfortunately, there is no catalog function that you can use to load multiple concepts by a single invocation.  Thus, you also have to load individual concepts in an iteration loop.
 
-When a persistent store is specified by an application deployment, you can also use catalog functions to retrieve concepts by primary-keys.  When ActiveSpaces is used as the store, you can call the `CEP Store` functions `Store.get()` or `Store.getAll()`. When a RDBMS is used as the store, you can load `DBConcepts` by calling `RDBMS` functions `Database.get()` or `Database.getAll()`.
+When a persistent store is specified by an application deployment, you can also use catalog functions to retrieve concepts by primary-keys.  When ActiveSpaces is used as the store, you can load concepts by calling `CEP Store` functions `Store.get()` or `Store.getAll()`. Note, however, these functions do not work for concepts that use `extId` as the primary key implicitly.
+
+When a RDBMS is used as the store, you can load `DBConcepts` by calling `RDBMS` functions `Database.get()` or `Database.getAll()`.
 
 ## BQL Query
 The BusinessEvents Query Language (BQL) is still supported for backward compatibility of the BE platform.  This tutorial uses BQL in a few functions to demonstrate how it can be used to read concepts from the Ignite cache.
